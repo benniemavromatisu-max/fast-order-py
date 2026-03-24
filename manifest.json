@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Polymarket High-Frequency Trading",
+  "version": "1.0.0",
+  "description": "Automated trading assistant for Polymarket with keyboard-driven order placement",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://clob.polymarket.com/*",
+    "https://*.polymarket.com/*",
+    "https://ipfs.io/*"
+  ],
+  "background": {
+    "service_worker": "src/background/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://*.polymarket.com/*"],
+      "js": ["src/content/content.js"],
+      "run_at": "document_end"
+    }
+  ],
+  "action": {
+    "default_popup": "src/popup/popup.html"
+  }
+}

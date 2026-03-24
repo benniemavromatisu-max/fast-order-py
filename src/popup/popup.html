@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Polymarket Trading</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 380px;
+      min-height: 500px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f0f0f;
+      color: #e5e5e5;
+      padding: 20px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+    }
+
+    .status-dot.connected {
+      background: #10b981;
+    }
+
+    .section {
+      background: #1a1a1a;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: #aaa;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      background: #252525;
+      border: 1px solid #333;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #6366f1;
+    }
+
+    input[type="password"] {
+      font-family: monospace;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+    }
+
+    .row .form-group {
+      flex: 1;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: #6366f1;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5558e3;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #c92424;
+    }
+
+    .btn-secondary {
+      background: #333;
+      color: #aaa;
+    }
+
+    .btn-secondary:hover {
+      background: #404040;
+    }
+
+    .market-list {
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
+    .market-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: #252525;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .market-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .market-name {
+      font-size: 13px;
+      color: #e5e5e5;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 200px;
+    }
+
+    .market-remove {
+      color: #666;
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .market-remove:hover {
+      color: #ef4444;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .stat {
+      background: #252525;
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #666;
+      margin-top: 4px;
+    }
+
+    .ping {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #666;
+    }
+
+    .ping-value {
+      color: #10b981;
+    }
+
+    .shortcuts {
+      font-size: 12px;
+      color: #666;
+      line-height: 1.6;
+    }
+
+    .shortcut {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .key {
+      display: inline-block;
+      padding: 2px 8px;
+      background: #333;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 11px;
+      color: #aaa;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: auto;
+    }
+
+    .checkbox-group label {
+      margin-bottom: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Polymarket Trading</h1>
+    <div class="status-dot" id="statusDot"></div>
+  </div>
+
+  <!-- Connection Status -->
+  <div class="section">
+    <div class="section-title">Connection</div>
+    <div class="ping" id="pingDisplay">
+      Ping: <span class="ping-value">--</span>ms
+    </div>
+  </div>
+
+  <!-- API Credentials -->
+  <div class="section" id="credentialsSection">
+    <div class="section-title">API Credentials</div>
+    <div class="form-group">
+      <label>API Key (UUID)</label>
+      <input type="text" id="apiKey" placeholder="f4f247b7-4ac7-ff29-a152-04fda0a8755a">
+    </div>
+    <div class="form-group">
+      <label>Wallet Address (0x...)</label>
+      <input type="text" id="apiAddress" placeholder="0x1234567890123456789012345678901234567890">
+    </div>
+    <div class="form-group">
+      <label>API Secret (Optional, for HMAC)</label>
+      <input type="password" id="apiSecret" placeholder="Enter API secret (if provided)">
+    </div>
+    <button class="btn-primary" id="saveCredentials">Save Credentials</button>
+  </div>
+
+  <!-- Trading Settings -->
+  <div class="section" id="settingsSection">
+    <div class="section-title">Trading Settings</div>
+    <div class="row">
+      <div class="form-group">
+        <label>Amount ($)</label>
+        <input type="number" id="amount" value="100" min="1">
+      </div>
+      <div class="form-group">
+        <label>Spread ($)</label>
+        <input type="number" id="spread" value="0.05" min="0.01" step="0.01">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Timeout (seconds)</label>
+      <input type="number" id="timeout" value="30" min="5">
+    </div>
+    <button class="btn-primary" id="saveSettings">Save Settings</button>
+  </div>
+
+  <!-- Risk Controls -->
+  <div class="section" id="riskSection">
+    <div class="section-title">Risk Controls</div>
+    <div class="row">
+      <div class="form-group">
+        <label>Max Position ($)</label>
+        <input type="number" id="maxPosition" value="1000" min="0">
+      </div>
+      <div class="form-group">
+        <label>Max Daily Loss ($)</label>
+        <input type="number" id="maxDailyLoss" value="500" min="0">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Stop-Loss Threshold (%)</label>
+      <input type="number" id="stopLossPercent" value="0" min="0" max="50" step="0.5" placeholder="0 = disabled">
+      <small style="color:#666;font-size:11px;">Auto-sell when loss exceeds threshold</small>
+    </div>
+    <button class="btn-secondary" id="saveRisk">Save Risk Settings</button>
+  </div>
+
+  <!-- Token IDs -->
+  <div class="section">
+    <div class="section-title">Token IDs (Required)</div>
+    <div class="form-group">
+      <label>Yes Token ID (UP)</label>
+      <input type="text" id="yesTokenId" placeholder="e.g., 0x3b12...">
+    </div>
+    <div class="form-group">
+      <label>No Token ID (DOWN)</label>
+      <input type="text" id="noTokenId" placeholder="e.g., 0x5385...">
+    </div>
+    <button class="btn-primary" id="saveTokens">Save Token IDs</button>
+    <div id="tokenStatus" style="margin-top:8px;font-size:11px;color:#666;"></div>
+  </div>
+
+  <!-- Stats -->
+  <div class="section" id="statsSection">
+    <div class="section-title">Today's Stats</div>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-value" id="tradeCount">0</div>
+        <div class="stat-label">Trades</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="volume">$0</div>
+        <div class="stat-label">Volume</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="section">
+    <div class="section-title">Actions</div>
+    <button class="btn-danger" id="panicButton">🚨 CANCEL ALL ORDERS</button>
+  </div>
+
+  <!-- Shortcuts -->
+  <div class="section">
+    <div class="section-title">Keyboard Shortcuts</div>
+    <div class="shortcuts">
+      <div class="shortcut">
+        <span class="key">Space</span>
+        <span>Place bullish order (Buy Yes)</span>
+      </div>
+      <div class="shortcut">
+        <span class="key">Enter</span>
+        <span>Place bearish order (Buy No)</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
